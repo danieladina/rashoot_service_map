@@ -524,7 +524,7 @@ const EXAM_NOTES = {
   tech_mentors_marathon:'מועדי בגרות קיץ: מדמ"ח 5.5 · מתמטיקה 26–27.5 · פיזיקה 28.6',
   virtual_high_school:'בגרות קיץ: מתמטיקה 26–27.5 · פיזיקה מעבדה 23.6 · פיזיקה 28.6',
 };
-const SOLD_OUT = {virtual_class_physics:true};
+const SOLD_OUT = {};
 function examNoteHtml(id){
   const t = EXAM_NOTES[id];
   const so = SOLD_OUT[id] ? `<div style="display:inline-flex;margin-top:8px;background:#B42318;color:#fff;font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:999px;">המענה אזל מהמלאי · לא ניתן להזמנה</div>` : '';
@@ -733,6 +733,7 @@ const ENTITLEMENT_ITEMS = [
   {id:'bootcamp_regular',      key:'bootcamp'},
   {id:'tech_track',            key:'magmatek'},
   {id:'metargel',              key:'metargel'},
+  {id:'makpetza',              key:'makpetza'},
 ];
 const AUTHORITIES = [
   {name:"ירושלים", bootcamp:6, metargel:4, pulse:2, hackathon:2, workshop:2},
@@ -794,6 +795,7 @@ function entitlementFor(itemId, authorityName){
   if(!a) return null;
   const map = ENTITLEMENT_ITEMS.find(e=>e.id===itemId);
   if(!map) return null;
+  if(map.key==='makpetza') return 2;
   return a[map.key] || 0;
 }
 function entitlementSummary(authorityName){
@@ -850,7 +852,7 @@ async function applySwap(school, gradeKey, rule){
   return true;
 }
 
-const QUOTA_VERSION = 2;
+const QUOTA_VERSION = 3;
 function seedPlanForAuthority(authorityName){
   const out = [];
   for(const e of ENTITLEMENT_ITEMS){
