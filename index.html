@@ -418,11 +418,11 @@ footer.printfoot{display:none;}
     </div>
     <a class="pill" href="https://online.fliphtml5.com/xwokm/tvqi/" target="_blank" rel="noopener">ערכה למלווה</a>
     <a class="pill" href="https://online.fliphtml5.com/xwokm/psqp/" target="_blank" rel="noopener">ערכת הניווט</a>
-    <button class="pill" id="btnDeliv">תוצרי חובה</button>
+    <a class="pill" href="https://innotechedu.monday.com/boards/18431490325/views/291019058" target="_blank" rel="noopener" style="text-decoration:none;">תוצרי חובה</a>
   </div>
   <div class="topbar-actions">
     <a class="pill pill-form-highlight" href="https://wkf.ms/3SBuWLz" target="_blank" rel="noopener">✍️ טופס הזמנת מענים</a>
-    <a class="pill pill-form-highlight" href="https://forms.monday.com/forms/66cf4a9d2bc3f610007528360e637010?r=use1" target="_blank" rel="noopener">📓 יומן ליווי</a>
+    <button class="pill pill-form-highlight" id="btnJournal">📓 יומן ליווי</button>
     <button class="pill" id="btnExams">לוח מועדים</button>
     <a class="pill pill-link" href="https://innotechedu.monday.com/overviews/40375794" target="_blank" rel="noopener">סטטוס הזמנות</a>
     <a class="pill pill-link" href="https://innotechedu.monday.com/boards/18431490325/views/291031624" target="_blank" rel="noopener">פרטי רשויות</a>
@@ -609,6 +609,19 @@ function openDelivDialog(){
   document.body.appendChild(ov);
 }
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#btnDeliv')) openDelivDialog(); });
+function openJournalDialog(){
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(7,10,89,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+  const btn=(href,label)=>`<a href="${href}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;background:var(--indigo,#070A59);color:#fff;border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px;">${label}</a>`;
+  ov.innerHTML=`<div style="background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);direction:rtl;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;"><div style="font-size:18px;font-weight:800;">📓 יומן ליווי</div><button data-x style="border:0;background:transparent;font-size:22px;cursor:pointer;line-height:1;">×</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">${btn('https://forms.monday.com/forms/66cf4a9d2bc3f610007528360e637010?r=use1','מילוי טופס')}${btn('https://innotechedu.monday.com/boards/18441124601','יומן ליווי')}</div>
+  </div>`;
+  const close=()=>ov.remove();
+  ov.addEventListener('click',e=>{ if(e.target===ov || e.target.closest('[data-x]') || e.target.closest('a')) close(); });
+  document.body.appendChild(ov);
+}
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#btnJournal')) openJournalDialog(); });
 
 function infoLinkHtml(id){
   if(INFO_SHEETS[id]){
@@ -1505,15 +1518,18 @@ const NAT_STATS = [[1,"יהודי","חרדי",[[9701,168,2,705,215,48],[9795,205
 const NAT_KPI = [[0,"ערבי","ממלכתי",[11038,102,428]],[1,"ערבי","ממלכתי",[10527,300,440]],[0,"יהודי","ממלכתי דתי",[8988,523,301]],[1,"יהודי","ממלכתי דתי",[9434,851,189]],[0,"יהודי","ממלכתי",[33898,1369,1619]],[1,"יהודי","ממלכתי",[31937,2711,790]],[0,"בדואי","ממלכתי",[3227,34,34]],[1,"בדואי","ממלכתי",[3294,131,55]],[0,"דרוזי","ממלכתי",[1232,13,70]],[1,"דרוזי","ממלכתי",[1232,54,73]],[1,"יהודי","חרדי",[12735,186,51]],[0,"יהודי","חרדי",[2300,53,38]]];
 let statNational = false;
 let statMode = 'pct', statGender = 'all', statSector = 'all', statSup = 'all';
-let statGenders = ['all'];
+let statGenders = ['all'], statSectors = ['all'], statSups = ['all'];
+const MULTI_PALETTE = ['#2563EB','#C81FB0','#0E9F8E','#E07B00','#7C3AED','#5C6377','#DC2626','#0891B2','#65A30D'];
 const GENDER_META = {all:{label:'כולם', color:'#5C6377'}, boys:{label:'בנים', color:'#2563EB'}, girls:{label:'בנות', color:'#C81FB0'}};
-function statRows(name, g){
+function statRows(name, g, sec, sup){
   if(g==null) g = statGender;
+  if(sec==null) sec = statSector;
+  if(sup==null) sup = statSup;
   const d = statNational ? NAT_STATS : AUTH_STATS[name]; if(!d) return null;
-  const recs = d.filter(([gg,sec,sup])=>
+  const recs = d.filter(([gg,r_sec,r_sup])=>
     (g==='all' || (g==='boys'?gg===0:gg===1)) &&
-    (statSector==='all' || sec===statSector) &&
-    (statSup==='all' || sup===statSup));
+    (sec==='all' || r_sec===sec) &&
+    (sup==='all' || r_sup===sup));
   return STAT_YEARS.map((_,y)=>[0,1,2,3,4,5].map(i=>recs.reduce((s,r)=>s+r[3][y][i],0)));
 }
 function statOpts(name, idx){
@@ -1646,8 +1662,11 @@ function analysisHtml(name){
   </details>`;
 }
 function authStatsHtml(name){
-  if(statSector!=='all' && !statOpts(name,1).includes(statSector)) statSector='all';
-  if(statSup!=='all' && !statOpts(name,2).includes(statSup)) statSup='all';
+  { const o1=statOpts(name,1), o2=statOpts(name,2);
+    statSectors = statSectors.filter(v=>v==='all'||o1.includes(v)); if(!statSectors.length) statSectors=['all'];
+    statSups = statSups.filter(v=>v==='all'||o2.includes(v)); if(!statSups.length) statSups=['all'];
+    statSector = statSectors.length===1 ? statSectors[0] : 'all';
+    statSup = statSups.length===1 ? statSups[0] : 'all'; }
   const R = statRows(name); if(!R) return '';
   const W=760, H=300, L=46, Rp=16, T=18, B=34;
   const val = (r,k)=> statMode==='pct' ? (r[0] ? r[k]/r[0]*100 : 0) : r[k];
@@ -1667,7 +1686,15 @@ function authStatsHtml(name){
   const fmt = v => statMode==='pct' ? v.toFixed(1)+'%' : (v>=1000 ? (Math.round(v/100)/10)+'K' : Math.round(v).toLocaleString('he-IL'));
   const cW=230, cH=160, cT=24, cB=22;
   const cx = i => 16 + i*(cW-32)/(STAT_YEARS.length-1);
-  const groups = statGenders.map(g=>({g, R: statRows(name, g), ...GENDER_META[g]}));
+  const groups = [];
+  const onlyGender = statSectors.length===1 && statSups.length===1;
+  statGenders.forEach(g=>statSectors.forEach(sc=>statSups.forEach(sp=>{
+    const parts = [];
+    if(statGenders.length>1 || g!=='all') parts.push(GENDER_META[g].label);
+    if(statSectors.length>1 || sc!=='all') parts.push(sc==='all'?'כל המגזרים':sc);
+    if(statSups.length>1 || sp!=='all') parts.push(sp==='all'?'כל הפיקוחים':sp);
+    groups.push({g, R: statRows(name, g, sc, sp), label: parts.join(' · ')||'כולם', color: onlyGender ? GENDER_META[g].color : MULTI_PALETTE[groups.length % MULTI_PALETTE.length]});
+  })));
   const multi = groups.length > 1;
   const charts = STAT_SERIES.map(s=>{
     const gv = groups.map(G=>G.R.map(r=>val(r,s.k)));
@@ -1704,8 +1731,9 @@ function authStatsHtml(name){
     </div>`;
   }).join('');
   const seg = (grp, opts, cur) => `<div style="display:inline-flex;background:var(--paper);border-radius:999px;padding:3px;gap:2px;">${opts.map(([v,l])=>`<button data-${grp}="${v}" style="border:0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:${cur===v?700:500};background:${cur===v?'var(--indigo)':'transparent'};color:${cur===v?'#fff':'var(--ink)'};">${l}</button>`).join('')}</div>`;
-  const th = STAT_YEARS.map(y=>`<th style="padding:6px 8px;font-weight:700;">${y}</th>`).join('');
-  const tr = [{k:0,name:'סה"כ תלמידים'}, ...STAT_SERIES].map(s=>`<tr><td style="padding:6px 8px;font-weight:600;white-space:nowrap;">${s.name}</td>${R.map(r=>{const n=r[s.k]; const p=s.k&&r[0]?' <span style="color:var(--slate);font-size:11px;">('+(n/r[0]*100).toFixed(1)+'%)</span>':''; return `<td style="padding:6px 8px;text-align:center;white-space:nowrap;">${n.toLocaleString('he-IL')}${p}</td>`;}).join('')}</tr>`).join('');
+  const mseg = (grp, opts, sel) => `<div style="display:inline-flex;background:var(--paper);border-radius:999px;padding:3px;gap:2px;" title="אפשר לסמן כמה קבוצות להשוואה">${opts.map(([v,l])=>{const on=sel.includes(v); return `<button data-${grp}="${escapeHtml(v)}" style="border:0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:${on?700:500};background:${on?'var(--indigo)':'transparent'};color:${on?'#fff':'var(--ink)'};">${on&&sel.length>1?'✓ ':''}${escapeHtml(l)}</button>`;}).join('')}</div>`;
+  const th = [...STAT_YEARS].reverse().map(y=>`<th style="padding:6px 8px;font-weight:700;">${y}</th>`).join('');
+  const tr = [{k:0,name:'סה"כ תלמידים'}, ...STAT_SERIES].map(s=>`<tr><td style="padding:6px 8px;font-weight:600;white-space:nowrap;">${s.name}</td>${[...R].reverse().map(r=>{const n=r[s.k]; const p=s.k&&r[0]?' <span style="color:var(--slate);font-size:11px;">('+(n/r[0]*100).toFixed(1)+'%)</span>':''; return `<td style="padding:6px 8px;text-align:center;white-space:nowrap;">${n.toLocaleString('he-IL')}${p}</td>`;}).join('')}</tr>`).join('');
   return `<div class="card auth-stats" style="margin-bottom:18px;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
       <div style="flex:1;min-width:0;">
@@ -1718,8 +1746,8 @@ function authStatsHtml(name){
       <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;">
         ${seg('stat-mode', [['pct','אחוז'],['n','מספר תלמידים']], statMode)}
         <div style="display:inline-flex;background:var(--paper);border-radius:999px;padding:3px;gap:2px;" title="אפשר לסמן כמה קבוצות להשוואה">${['all','boys','girls'].map(v=>{const on=statGenders.includes(v); return `<button data-stat-gender="${v}" style="border:0;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:${on?700:500};background:${on?(statGenders.length>1?GENDER_META[v].color:'var(--indigo)'):'transparent'};color:${on?'#fff':'var(--ink)'};">${on&&statGenders.length>1?'✓ ':''}${GENDER_META[v].label}</button>`;}).join('')}</div>
-        ${(()=>{const o=statOpts(name,1); return o.length>1 ? seg('stat-sector', [['all','כל המגזרים'], ...o.map(v=>[v,v])], statSector) : '';})()}
-        ${(()=>{const o=statOpts(name,2); return o.length>1 ? seg('stat-sup', [['all','כל הפיקוחים'], ...o.map(v=>[v,v])], statSup) : '';})()}
+        ${(()=>{const o=statOpts(name,1); return o.length>1 ? mseg('stat-sector', [['all','כל המגזרים'], ...o.map(v=>[v,v])], statSectors) : '';})()}
+        ${(()=>{const o=statOpts(name,2); return o.length>1 ? mseg('stat-sup', [['all','כל הפיקוחים'], ...o.map(v=>[v,v])], statSups) : '';})()}
       </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;margin-top:14px;">${charts}${kpiHtml(name)}</div>
@@ -1756,8 +1784,9 @@ document.addEventListener('click', e=>{
     if(next.length) statGenders = ['all','boys','girls'].filter(x=>next.includes(x));
     statGender = statGenders.length===1 ? statGenders[0] : 'all';
   }
-  if(b.dataset.statSector) statSector = b.dataset.statSector;
-  if(b.dataset.statSup) statSup = b.dataset.statSup;
+  const tog = (arr, v) => { const n = arr.includes(v) ? arr.filter(x=>x!==v) : [...arr, v]; return n.length ? n : arr; };
+  if(b.dataset.statSector){ statSectors = tog(statSectors, b.dataset.statSector); statSector = statSectors.length===1 ? statSectors[0] : 'all'; }
+  if(b.dataset.statSup){ statSups = tog(statSups, b.dataset.statSup); statSup = statSups.length===1 ? statSups[0] : 'all'; }
   if(b.dataset.statNat) statNational = b.dataset.statNat==='1';
   const box = document.querySelector('.auth-stats');
   const s = window.__activeSchool;
@@ -1843,7 +1872,6 @@ function renderPlan(app){
     <div class="plan-toolbar no-print">
       <div class="school-meta">${plan.length} מענים בתוכנית</div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        ${shaiLinkFor(school.name)?`<button class="btn btn-ghost" id="shaiLinkBtn">קישור לקובץ של שי</button>`:''}
         <button class="btn btn-teal" id="printBtn">הדפסה / ייצוא PDF</button>
         <button class="btn btn-danger-outline" id="deleteGradeBtn">מחיקת שכבה</button>
       </div>
@@ -1859,7 +1887,6 @@ function renderPlan(app){
   `;
 
   document.getElementById('backToSchoolBtn').addEventListener('click', ()=>{ currentSchoolId=null; view='home'; render(); });
-  document.getElementById('shaiLinkBtn')?.addEventListener('click', ()=> openShaiPin(shaiLinkFor(school.name)));
   document.getElementById('addMoreBtn')?.addEventListener('click', ()=>{
     window.__activeSchool = school;
     window.__activeGradeKey = gradeKey;
