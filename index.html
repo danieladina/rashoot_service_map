@@ -653,7 +653,12 @@ const ITEMS = [
 {id:'makpetza', name:'מקפצה אישית', category:'פדגוגי',
  description:'20 שיעורים בזום ל־3–4 תלמידים מאותה כיתה לפי מיפוי בית הספר.',
  ages:['ח','ט','י','יא'], audience:['תלמידים'],
- eligibility:'על בסיס כל הקודם זוכה (קבוצה אחת לרשות)', period:'נובמבר–יוני', status:'יצא לפרסום'},
+ eligibility:'מכסה של 4 קבוצות לרשות.', period:'נובמבר–יוני', status:'יצא לפרסום'},
+
+{id:'virtual_reinforcement', name:'חונכות וירטואלית', category:'פדגוגי',
+ description:'חונכות בקבוצות של 3 תלמידים מאותה כיתה לפי מיפוי ביה"ס, מתבצע במיט לאורך כל השנה. תמיכה בידע ובמנטלי.',
+ ages:['יא','יב'], audience:['תלמידים'],
+ eligibility:'מכסה של קבוצה אחת לרשות. י"א – מדמ"ח בלבד. י"ב – מדמ"ח, פיזיקה, מתמטיקה.', period:'נובמבר–יוני', status:'בתכנון'},
 
 {id:'bagroup', name:'בגרופ', category:'פדגוגי',
  description:'שיעורים סינכרוניים בוואטסאפ 8 שבועות לפני הבגרות, כולל פורום שאלות ותשובות.',
@@ -747,7 +752,9 @@ const ENTITLEMENT_ITEMS = [
   {id:'tech_track',            key:'magmatek'},
   {id:'metargel',              key:'metargel'},
   {id:'makpetza',              key:'makpetza'},
+  {id:'virtual_reinforcement', key:'mentoring'},
 ];
+const BY_NEED_ITEMS = ['virtual_high_school','virtual_class_physics'];
 const AUTHORITIES = [
   {name:"ירושלים", bootcamp:6, metargel:4, pulse:2, hackathon:2, workshop:2},
   {name:"תל אביב-יפו", bootcamp:3, metargel:3, pulse:2, hackathon:2, workshop:2},
@@ -808,14 +815,16 @@ function entitlementFor(itemId, authorityName){
   if(!a) return null;
   const map = ENTITLEMENT_ITEMS.find(e=>e.id===itemId);
   if(!map) return null;
-  if(map.key==='makpetza') return 2;
+  if(map.key==='makpetza') return 4;
+  if(map.key==='mentoring') return 1;
   return a[map.key] || 0;
 }
 function entitlementSummary(authorityName){
   return ENTITLEMENT_ITEMS
     .map(e=>({n:entitlementFor(e.id,authorityName), item:ITEMS.find(i=>i.id===e.id)}))
     .filter(x=>x.n>0 && x.item)
-    .map(x=>`${x.item.name} × ${x.n}`);
+    .map(x=>`${x.item.name} × ${x.n}`)
+    .concat(BY_NEED_ITEMS.map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean).map(it=>`${it.name} – לפי צורך`));
 }
 /* ---- המרות מותרות בין מענים (דו-כיווניות) ----
    1 בוטקאמפ פנימייתי  =  2 בוטקאמפים רגילים
@@ -1484,7 +1493,10 @@ function quotaPanelHtml(school){
       <span style="font-size:13.5px;font-weight:600;">${escapeHtml(it.name)}</span>
       <span class="quota-badge ${u.full?'full':''}" style="margin:0;">${u.used} / ${u.max}</span>
     </div>`;
-  }).join('');
+  }).join('') + BY_NEED_ITEMS.map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean).map(it=>`<div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);">
+      <span style="font-size:13.5px;font-weight:600;">${escapeHtml(it.name)}</span>
+      <span class="quota-badge" style="margin:0;">לפי צורך</span>
+    </div>`).join('');
   if(!cells) return '';
   return `<div class="card" style="margin-bottom:18px;">
     <p class="q-label" style="font-size:16px;">מכסת הרשות · ${escapeHtml(school.name)}</p>
