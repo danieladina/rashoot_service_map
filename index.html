@@ -1095,7 +1095,7 @@ function renderHome(app){
     const auth = AUTHORITY_BY_NAME[name];
     if(auth && auth.noModel){ prev.innerHTML = `<strong>סל המענים השנתי של ${escapeHtml(name)}:</strong><br><span style="display:inline-flex;margin-top:6px;background:#FDF3E3;color:#8A5A12;font-weight:700;padding:4px 12px;border-radius:999px;">לא במודל 1</span>`; return; }
     prev.innerHTML = `<strong>סל המענים השנתי של ${escapeHtml(name)}:</strong><br>` +
-      lines.map(l=>'· '+escapeHtml(l)).join('<br>') +
+      lines.map(l=>'· '+escapeHtml(l)+(/^חונכות וירטואלית/.test(l)?' <span style="color:#B42318;font-weight:600;">(המענה מוגבל)</span>':'')).join('<br>') +
       MENTAL_NOTE_HTML;
   };
   const search = document.getElementById('authoritySearch');
@@ -1529,15 +1529,16 @@ const STAT_YEARS = [2018,2019,2020,2021,2022,2023,2024,2025];
 const NAT_STATS = [[1,"יהודי","חרדי",[[9701,168,2,705,215,48],[9795,205,3,741,252,43],[10184,218,4,845,284,62],[11455,510,6,1420,370,91],[11269,344,3,991,278,79],[12274,254,10,210,175,67],[12144,263,2,943,187,73],[12735,308,4,0,192,67]]],[0,"יהודי","חרדי",[[1906,44,27,197,11,23],[2135,71,39,215,33,40],[2193,79,39,245,51,47],[2318,108,33,318,77,60],[2507,119,60,385,98,56],[2322,126,58,110,66,64],[2244,127,58,301,75,61],[2300,132,63,0,64,56]]],[0,"ערבי","ממלכתי",[[9965,898,1054,1753,485,764],[10195,836,1033,1876,462,697],[10222,816,1128,2044,509,695],[10812,958,1268,2276,627,826],[10386,988,1360,2357,706,885],[10898,950,1317,892,537,804],[10296,986,1294,2568,549,812],[11038,1068,1460,0,589,901]]],[1,"ערבי","ממלכתי",[[10952,1276,1096,2654,438,863],[10769,1276,1201,2971,453,899],[10761,1346,1289,3256,495,990],[11507,1554,1579,3671,637,1173],[10268,1420,1532,3500,617,1064],[10750,1347,1492,1267,440,980],[9892,1267,1356,3639,440,933],[10527,1454,1555,0,522,1093]]],[0,"דרוזי","ממלכתי",[[1262,179,208,369,78,142],[1253,155,239,386,104,142],[1154,138,206,347,94,123],[1245,144,206,386,113,121],[1130,133,191,359,94,117],[1221,163,206,156,82,130],[1216,156,231,432,100,137],[1232,153,227,0,83,136]]],[1,"דרוזי","ממלכתי",[[1305,248,214,497,76,176],[1279,232,217,469,93,173],[1234,277,277,563,81,219],[1374,304,282,609,122,245],[1192,244,207,576,105,170],[1276,245,235,233,83,169],[1206,220,217,645,69,172],[1232,251,261,0,81,193]]],[0,"יהודי","ממלכתי",[[30252,6559,5233,15601,4719,5372],[29628,6405,5237,15778,4538,5282],[30202,6578,5442,16880,4715,5437],[32422,7527,5978,18785,5225,6101],[31741,7468,5581,18961,5302,6003],[32713,7560,5784,7451,5407,6064],[32937,7411,5681,20037,5682,6008],[33898,7944,6098,0,5880,6457]]],[0,"בדואי","ממלכתי",[[3023,80,90,187,75,53],[2945,64,59,193,43,46],[2978,68,90,241,70,51],[3291,82,105,285,87,56],[3167,89,95,252,62,55],[3076,82,92,63,28,42],[2975,102,91,276,29,48],[3227,111,114,0,23,53]]],[1,"בדואי","ממלכתי",[[3181,220,127,502,144,99],[3256,200,134,656,115,93],[3379,197,138,708,118,107],[3588,205,151,715,172,112],[3355,244,192,694,99,116],[3371,220,171,175,56,90],[3380,242,149,715,64,106],[3294,271,160,0,54,104]]],[1,"יהודי","ממלכתי",[[29239,5607,2546,16129,1804,2925],[28151,5527,2737,16267,1858,3051],[28601,5470,2707,16860,1884,2977],[31185,6427,3252,18828,2185,3575],[30259,6613,3018,19097,2346,3482],[31243,6074,3053,5974,2377,3298],[31240,5934,2750,19936,2337,3165],[31937,6498,3261,0,2635,3678]]],[0,"יהודי","ממלכתי דתי",[[7747,1619,1136,3512,829,1165],[7404,1495,1041,3444,767,1048],[7759,1658,1189,3821,736,1183],[8293,1885,1298,4335,855,1340],[8273,1892,1306,4432,897,1319],[8899,1919,1407,1799,889,1350],[8728,1846,1359,4545,887,1306],[8988,2091,1440,0,940,1450]]],[1,"יהודי","ממלכתי דתי",[[8567,1456,675,4071,408,734],[8168,1479,664,4116,349,716],[8483,1617,693,4488,426,754],[9222,1767,778,5003,423,856],[8910,1866,816,4842,425,881],[9336,1700,783,1596,435,791],[9251,1730,830,5258,415,805],[9434,1873,846,0,453,904]]]];
 const NAT_KPI = [[0,"ערבי","ממלכתי",[11038,102,428]],[1,"ערבי","ממלכתי",[10527,300,440]],[0,"יהודי","ממלכתי דתי",[8988,523,301]],[1,"יהודי","ממלכתי דתי",[9434,851,189]],[0,"יהודי","ממלכתי",[33898,1369,1619]],[1,"יהודי","ממלכתי",[31937,2711,790]],[0,"בדואי","ממלכתי",[3227,34,34]],[1,"בדואי","ממלכתי",[3294,131,55]],[0,"דרוזי","ממלכתי",[1232,13,70]],[1,"דרוזי","ממלכתי",[1232,54,73]],[1,"יהודי","חרדי",[12735,186,51]],[0,"יהודי","חרדי",[2300,53,38]]];
 let statNational = false;
+let statScopes = ['auth'];
 let statMode = 'pct', statGender = 'all', statSector = 'all', statSup = 'all';
 let statGenders = ['all'], statSectors = ['all'], statSups = ['all'];
 const MULTI_PALETTE = ['#2563EB','#C81FB0','#0E9F8E','#E07B00','#7C3AED','#5C6377','#DC2626','#0891B2','#65A30D'];
 const GENDER_META = {all:{label:'כולם', color:'#5C6377'}, boys:{label:'בנים', color:'#2563EB'}, girls:{label:'בנות', color:'#C81FB0'}};
-function statRows(name, g, sec, sup){
+function statRows(name, g, sec, sup, scope){
   if(g==null) g = statGender;
   if(sec==null) sec = statSector;
   if(sup==null) sup = statSup;
-  const d = statNational ? NAT_STATS : AUTH_STATS[name]; if(!d) return null;
+  const d = (scope ? scope==='nat' : statNational) ? NAT_STATS : AUTH_STATS[name]; if(!d) return null;
   const recs = d.filter(([gg,r_sec,r_sup])=>
     (g==='all' || (g==='boys'?gg===0:gg===1)) &&
     (sec==='all' || r_sec===sec) &&
@@ -1699,14 +1700,16 @@ function authStatsHtml(name){
   const cW=230, cH=160, cT=24, cB=22;
   const cx = i => 16 + i*(cW-32)/(STAT_YEARS.length-1);
   const groups = [];
-  const onlyGender = statSectors.length===1 && statSups.length===1;
-  statGenders.forEach(g=>statSectors.forEach(sc=>statSups.forEach(sp=>{
+  const onlyGender = statSectors.length===1 && statSups.length===1 && statScopes.length===1;
+  statScopes.forEach(scope=>statGenders.forEach(g=>statSectors.forEach(sc=>statSups.forEach(sp=>{
     const parts = [];
+    if(statScopes.length>1) parts.push(scope==='nat'?'ארצי':name);
     if(statGenders.length>1 || g!=='all') parts.push(GENDER_META[g].label);
     if(statSectors.length>1 || sc!=='all') parts.push(sc==='all'?'כל המגזרים':sc);
     if(statSups.length>1 || sp!=='all') parts.push(sp==='all'?'כל הפיקוחים':sp);
-    groups.push({g, R: statRows(name, g, sc, sp), label: parts.join(' · ')||'כולם', color: onlyGender ? GENDER_META[g].color : MULTI_PALETTE[groups.length % MULTI_PALETTE.length]});
-  })));
+    const R0 = statRows(name, g, sc, sp, scope); if(!R0) return;
+    groups.push({g, R: R0, label: parts.join(' · ')||'כולם', color: onlyGender ? GENDER_META[g].color : MULTI_PALETTE[groups.length % MULTI_PALETTE.length]});
+  }))));
   const multi = groups.length > 1;
   const charts = STAT_SERIES.map(s=>{
     const gv = groups.map(G=>G.R.map(r=>val(r,s.k)));
@@ -1750,8 +1753,8 @@ function authStatsHtml(name){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
       <div style="flex:1;min-width:0;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <p class="q-label" style="font-size:16px;margin:0;">נתוני ניגשים לבגרות · ${statNational?'ארצי':escapeHtml(name)} · 2018–2025</p>
-          <div class="no-print">${seg('stat-nat', [['0','נתוני הרשות'],['1','נתונים ארציים']], statNational?'1':'0')}</div>
+          <p class="q-label" style="font-size:16px;margin:0;">נתוני ניגשים לבגרות · ${statScopes.length>1?escapeHtml(name)+' מול ארצי':statNational?'ארצי':escapeHtml(name)} · 2018–2025</p>
+          <div class="no-print">${mseg('stat-nat', [['auth','נתוני הרשות'],['nat','נתונים ארציים']], statScopes)}</div>
         </div>
         <p class="q-hint" style="margin:4px 0 0;">${statMode==='pct'?'אחוז ניגשים לבגרות מתוך לומדי י"ב '+(statNational?'בכל הארץ':'ברשות')+', בשנים 2018–2025.':'מספר ניגשים לבגרות '+(statNational?'בכל הארץ':'ברשות')+', בשנים 2018–2025.'}</p>
       </div>
@@ -1799,7 +1802,7 @@ document.addEventListener('click', e=>{
   const tog = (arr, v) => { const n = arr.includes(v) ? arr.filter(x=>x!==v) : [...arr, v]; return n.length ? n : arr; };
   if(b.dataset.statSector){ statSectors = tog(statSectors, b.dataset.statSector); statSector = statSectors.length===1 ? statSectors[0] : 'all'; }
   if(b.dataset.statSup){ statSups = tog(statSups, b.dataset.statSup); statSup = statSups.length===1 ? statSups[0] : 'all'; }
-  if(b.dataset.statNat) statNational = b.dataset.statNat==='1';
+  if(b.dataset.statNat){ statScopes = tog(statScopes, b.dataset.statNat); statNational = statScopes.length===1 && statScopes[0]==='nat'; }
   const box = document.querySelector('.auth-stats');
   const s = window.__activeSchool;
   if(box && s){ const open = [...box.querySelectorAll('details')].map(d=>d.open); box.outerHTML = authStatsHtml(s.name); document.querySelectorAll('.auth-stats details').forEach((d,i)=>{ if(open[i]) d.open = true; }); }
